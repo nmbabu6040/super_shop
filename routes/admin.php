@@ -11,14 +11,18 @@ use App\Http\Controllers\Admin\BrandController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\FiscalYearController;
+use App\Http\Controllers\Admin\GoodsReceiptController;
 use App\Http\Controllers\Admin\JournalEntryController;
 use App\Http\Controllers\Admin\LocaleController;
 use App\Http\Controllers\Admin\NotificationController;
 use App\Http\Controllers\Admin\ProductController;
+use App\Http\Controllers\Admin\PurchaseOrderController;
+use App\Http\Controllers\Admin\PurchaseVariantSearchController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\StockAdjustmentController;
 use App\Http\Controllers\Admin\StockLevelController;
+use App\Http\Controllers\Admin\SupplierController;
 use App\Http\Controllers\Admin\TaxRateController;
 use App\Http\Controllers\Admin\UnitController;
 use App\Http\Controllers\Admin\UserController;
@@ -84,6 +88,31 @@ Route::middleware(['auth', 'verified', 'active', 'staff'])->group(function (): v
     Route::get('variants/search', VariantSearchController::class)
         ->middleware('throttle:60,1')
         ->name('variants.search');
+
+    Route::resource('suppliers', SupplierController::class)->except(['show']);
+    Route::post('suppliers/{supplier}/restore', [SupplierController::class, 'restore'])
+        ->withTrashed()
+        ->name('suppliers.restore');
+
+    // Variant search for the purchase order line editor (returns costs, so it is permission checked).
+    Route::get('purchase-variants/search', PurchaseVariantSearchController::class)
+        ->middleware('throttle:60,1')
+        ->name('purchase-variants.search');
+
+    // Purchase orders are never edited or deleted: created, approved, rejected or cancelled.
+    Route::resource('purchase-orders', PurchaseOrderController::class)
+        ->parameters(['purchase-orders' => 'purchase_order'])
+        ->only(['index', 'create', 'store', 'show']);
+    Route::post('purchase-orders/{purchase_order}/approve', [PurchaseOrderController::class, 'approve'])->name('purchase-orders.approve');
+    Route::post('purchase-orders/{purchase_order}/reject', [PurchaseOrderController::class, 'reject'])->name('purchase-orders.reject');
+    Route::post('purchase-orders/{purchase_order}/cancel', [PurchaseOrderController::class, 'cancel'])->name('purchase-orders.cancel');
+
+
+    // Goods receipts are final: created from an approved purchase order, then only viewed.
+    Route::get('goods-receipts', [GoodsReceiptController::class, 'index'])->name('goods-receipts.index');
+    Route::get('goods-receipts/{goods_receipt}', [GoodsReceiptController::class, 'show'])->name('goods-receipts.show');
+    Route::get('purchase-orders/{purchase_order}/receive', [GoodsReceiptController::class, 'create'])->name('goods-receipts.create');
+    Route::post('purchase-orders/{purchase_order}/receive', [GoodsReceiptController::class, 'store'])->name('goods-receipts.store');
 
     // Stock overview, batches with expiry dates and the stock ledger (read only).
     Route::get('stock', [StockLevelController::class, 'index'])->name('stock.index');

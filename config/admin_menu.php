@@ -7,11 +7,14 @@ use App\Models\Branch;
 use App\Models\Brand;
 use App\Models\Category;
 use App\Models\FiscalYear;
+use App\Models\GoodsReceipt;
 use App\Models\JournalEntry;
 use App\Models\Product;
+use App\Models\PurchaseOrder;
 use App\Models\Setting;
 use App\Models\StockAdjustment;
 use App\Models\StockLevel;
+use App\Models\Supplier;
 use App\Models\TaxRate;
 use App\Models\Unit;
 use App\Models\User;
@@ -67,6 +70,27 @@ return [
         'icon' => 'sliders',
         'can' => ['viewAny', StockAdjustment::class],
         'active' => 'admin.stock-adjustments.*',
+    ],
+    [
+        'label' => 'purchasing.menu.suppliers',
+        'route' => 'admin.suppliers.index',
+        'icon' => 'users',
+        'can' => ['viewAny', Supplier::class],
+        'active' => 'admin.suppliers.*',
+    ],
+    [
+        'label' => 'purchasing.menu.orders',
+        'route' => 'admin.purchase-orders.index',
+        'icon' => 'shopping-bag',
+        'can' => ['viewAny', PurchaseOrder::class],
+        'active' => 'admin.purchase-orders.*',
+    ],
+    [
+        'label' => 'receipts.menu',
+        'route' => 'admin.goods-receipts.index',
+        'icon' => 'package',
+        'can' => ['viewAny', GoodsReceipt::class],
+        'active' => 'admin.goods-receipts.*',
     ],
     [
         'label' => 'catalog.menu.categories',
