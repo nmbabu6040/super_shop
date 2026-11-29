@@ -132,4 +132,32 @@
             </tfoot>
         </table>
     </div>
+
+
+    @can('create', \App\Models\PurchaseReturn::class)
+        <div class="mt-6">
+            <a href="{{ route('admin.purchase-returns.create', $receipt) }}" class="btn btn-ghost">
+                <x-ui.icon name="rotate" class="size-4" />
+                {{ __('returns.return_goods') }}
+            </a>
+        </div>
+    @endcan
+
+    @if ($receipt->purchaseReturns->isNotEmpty())
+        <section class="mt-6 rounded-card border border-line bg-surface-raised p-6 shadow-card">
+            <h2 class="mb-3 text-lg font-semibold">{{ __('returns.title') }}</h2>
+            <ul class="divide-y divide-line text-sm">
+                @foreach ($receipt->purchaseReturns as $purchaseReturn)
+                    <li class="flex flex-wrap items-center justify-between gap-2 py-2">
+                        <a href="{{ route('admin.purchase-returns.show', $purchaseReturn) }}"
+                            class="font-mono text-xs font-semibold text-brand-700 hover:underline dark:text-brand-300">{{ $purchaseReturn->return_number }}</a>
+                        <span>{{ $purchaseReturn->return_date->translatedFormat('d M Y') }}</span>
+                        <span>{{ $purchaseReturn->status->label() }}</span>
+                        <span
+                            class="font-medium">{{ \App\Support\Money\MoneyFormatter::format($purchaseReturn->total) }}</span>
+                    </li>
+                @endforeach
+            </ul>
+        </section>
+    @endif
 </x-layouts.admin>

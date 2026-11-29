@@ -86,6 +86,11 @@ class GoodsReceipt extends Model
         return $this->hasMany(GoodsReceiptLine::class)->orderBy('line_number');
     }
 
+    public function purchaseReturns(): HasMany
+    {
+        return $this->hasMany(PurchaseReturn::class)->orderBy('return_date')->orderBy('id');
+    }
+
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');

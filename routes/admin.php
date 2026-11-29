@@ -15,14 +15,19 @@ use App\Http\Controllers\Admin\GoodsReceiptController;
 use App\Http\Controllers\Admin\JournalEntryController;
 use App\Http\Controllers\Admin\LocaleController;
 use App\Http\Controllers\Admin\NotificationController;
+use App\Http\Controllers\Admin\OutstandingReceiptsController;
+use App\Http\Controllers\Admin\PayablesAgingController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\PurchaseOrderController;
+use App\Http\Controllers\Admin\PurchaseReturnController;
 use App\Http\Controllers\Admin\PurchaseVariantSearchController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\StockAdjustmentController;
 use App\Http\Controllers\Admin\StockLevelController;
 use App\Http\Controllers\Admin\SupplierController;
+use App\Http\Controllers\Admin\SupplierLedgerController;
+use App\Http\Controllers\Admin\SupplierPaymentController;
 use App\Http\Controllers\Admin\TaxRateController;
 use App\Http\Controllers\Admin\UnitController;
 use App\Http\Controllers\Admin\UserController;
@@ -113,6 +118,28 @@ Route::middleware(['auth', 'verified', 'active', 'staff'])->group(function (): v
     Route::get('goods-receipts/{goods_receipt}', [GoodsReceiptController::class, 'show'])->name('goods-receipts.show');
     Route::get('purchase-orders/{purchase_order}/receive', [GoodsReceiptController::class, 'create'])->name('goods-receipts.create');
     Route::post('purchase-orders/{purchase_order}/receive', [GoodsReceiptController::class, 'store'])->name('goods-receipts.store');
+
+    // Purchase returns are never edited or deleted: created from a receipt, then approved or rejected.
+    Route::get('purchase-returns', [PurchaseReturnController::class, 'index'])->name('purchase-returns.index');
+    Route::get('purchase-returns/{purchase_return}', [PurchaseReturnController::class, 'show'])->name('purchase-returns.show');
+    Route::post('purchase-returns/{purchase_return}/approve', [PurchaseReturnController::class, 'approve'])->name('purchase-returns.approve');
+    Route::post('purchase-returns/{purchase_return}/reject', [PurchaseReturnController::class, 'reject'])->name('purchase-returns.reject');
+    Route::get('goods-receipts/{goods_receipt}/return', [PurchaseReturnController::class, 'create'])->name('purchase-returns.create');
+    Route::post('goods-receipts/{goods_receipt}/return', [PurchaseReturnController::class, 'store'])->name('purchase-returns.store');
+
+    // Supplier ledger, payments and payables aging.
+    Route::get('suppliers/{supplier}/ledger', [SupplierLedgerController::class, 'show'])->name('suppliers.ledger');
+    Route::get('suppliers/{supplier}/outstanding-receipts', OutstandingReceiptsController::class)->name('suppliers.outstanding-receipts');
+
+    // Payments are never edited or deleted: recorded, assigned (advances) or voided.
+    Route::get('supplier-payments', [SupplierPaymentController::class, 'index'])->name('supplier-payments.index');
+    Route::get('supplier-payments/create', [SupplierPaymentController::class, 'create'])->name('supplier-payments.create');
+    Route::post('supplier-payments', [SupplierPaymentController::class, 'store'])->name('supplier-payments.store');
+    Route::get('supplier-payments/{supplier_payment}', [SupplierPaymentController::class, 'show'])->name('supplier-payments.show');
+    Route::post('supplier-payments/{supplier_payment}/allocate', [SupplierPaymentController::class, 'allocate'])->name('supplier-payments.allocate');
+    Route::post('supplier-payments/{supplier_payment}/void', [SupplierPaymentController::class, 'void'])->name('supplier-payments.void');
+
+    Route::get('reports/payables-aging', PayablesAgingController::class)->name('reports.payables-aging');
 
     // Stock overview, batches with expiry dates and the stock ledger (read only).
     Route::get('stock', [StockLevelController::class, 'index'])->name('stock.index');

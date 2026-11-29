@@ -11,10 +11,12 @@ use App\Models\GoodsReceipt;
 use App\Models\JournalEntry;
 use App\Models\Product;
 use App\Models\PurchaseOrder;
+use App\Models\PurchaseReturn;
 use App\Models\Setting;
 use App\Models\StockAdjustment;
 use App\Models\StockLevel;
 use App\Models\Supplier;
+use App\Models\SupplierPayment;
 use App\Models\TaxRate;
 use App\Models\Unit;
 use App\Models\User;
@@ -91,6 +93,27 @@ return [
         'icon' => 'package',
         'can' => ['viewAny', GoodsReceipt::class],
         'active' => 'admin.goods-receipts.*',
+    ],
+    [
+        'label' => 'returns.menu',
+        'route' => 'admin.purchase-returns.index',
+        'icon' => 'rotate',
+        'can' => ['viewAny', PurchaseReturn::class],
+        'active' => 'admin.purchase-returns.*',
+    ],
+    [
+        'label' => 'payments.menu.payments',
+        'route' => 'admin.supplier-payments.index',
+        'icon' => 'book',
+        'can' => ['viewAny', SupplierPayment::class],
+        'active' => 'admin.supplier-payments.*',
+    ],
+    [
+        'label' => 'payments.menu.aging',
+        'route' => 'admin.reports.payables-aging',
+        'icon' => 'calendar',
+        'can' => ['viewReports', JournalEntry::class],
+        'active' => 'admin.reports.payables-aging',
     ],
     [
         'label' => 'catalog.menu.categories',

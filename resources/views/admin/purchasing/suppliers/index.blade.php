@@ -79,6 +79,10 @@
                                         </form>
                                     @endcan
                                 @else
+                                    @can('viewLedger', \App\Models\Supplier::class)
+                                        <a href="{{ route('admin.suppliers.ledger', $supplier) }}"
+                                            class="btn btn-ghost">{{ __('payments.ledger.link') }}</a>
+                                    @endcan
                                     @can('update', $supplier)
                                         <a href="{{ route('admin.suppliers.edit', $supplier) }}" class="btn btn-ghost">
                                             <x-ui.icon name="pencil" class="size-4" />

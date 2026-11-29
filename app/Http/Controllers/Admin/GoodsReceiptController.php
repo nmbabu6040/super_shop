@@ -93,7 +93,7 @@ class GoodsReceiptController extends Controller
     {
         Gate::authorize('view', $goodsReceipt);
 
-        $goodsReceipt->load(['supplier', 'warehouse', 'purchaseOrder', 'creator', 'journalEntry', 'lines.variant.product', 'lines.batch']);
+        $goodsReceipt->load(['supplier', 'warehouse', 'purchaseOrder', 'creator', 'journalEntry', 'lines.variant.product', 'lines.batch', 'purchaseReturns']);
 
         return view('admin.purchasing.receipts.show', ['receipt' => $goodsReceipt]);
     }
